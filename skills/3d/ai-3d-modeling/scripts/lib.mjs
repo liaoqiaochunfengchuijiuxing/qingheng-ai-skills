@@ -13,12 +13,15 @@ export const CACHE_DIR = process.env.AI3D_CACHE || join(homedir(), ".cache", "ai
 const require = createRequire(join(SKILL_DIR, "package.json"));
 
 // 优先用技能目录里装好的固定版本；没装时退回 npx（第一次会联网下载）。
+// sculta-3d 的 exports 没有公开 package.json，不能用 require.resolve("sculta-3d/package.json")，
+// 所以先直接找技能目录里的 node_modules，再从包入口往上找包目录。
 export function scultaCommand() {
+  const candidates = [join(SKILL_DIR, "node_modules", "sculta-3d", "bin", "sculta.mjs")];
   try {
-    const pkg = require.resolve("sculta-3d/package.json");
-    const bin = join(dirname(pkg), "bin", "sculta.mjs");
-    if (existsSync(bin)) return { cmd: process.execPath, pre: [bin] };
+    let dir = dirname(require.resolve("sculta-3d"));
+    for (let i = 0; i < 4; i++, dir = dirname(dir)) candidates.push(join(dir, "bin", "sculta.mjs"));
   } catch {}
+  for (const bin of candidates) if (existsSync(bin)) return { cmd: process.execPath, pre: [bin] };
   const npx = process.platform === "win32" ? "npx.cmd" : "npx";
   return { cmd: npx, pre: ["-y", `sculta-3d@${SCULTA_VERSION}`], shell: process.platform === "win32" };
 }
