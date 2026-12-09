@@ -1,0 +1,68 @@
+{
+  "source": "../trophy.sculta",
+  "generated": "trophy.gen.sculta",
+  "overall_size_mm": [
+    90.01,
+    81.2,
+    148
+  ],
+  "parts": [
+    {
+      "name": "label",
+      "size_mm": [
+        43,
+        1.2,
+        19.05
+      ],
+      "volume_cm3": 0.35,
+      "pieces": 16,
+      "watertight": true
+    },
+    {
+      "name": "trophy",
+      "size_mm": [
+        90.01,
+        80,
+        148
+      ],
+      "volume_cm3": 235.76,
+      "pieces": 1,
+      "watertight": true
+    }
+  ],
+  "texts": [
+    {
+      "text": "年度之星",
+      "width": 42.98,
+      "height": 10.47,
+      "size": 11,
+      "depth": 1.2
+    },
+    {
+      "text": "2026 · 林晓",
+      "width": 41.31,
+      "height": 6.59,
+      "size": 7,
+      "depth": 1.2
+    }
+  ],
+  "checks": [
+    {
+      "level": "WARN",
+      "code": "FLOATING_SHELL",
+      "part": "label",
+      "message": "label：同一个零件里有没连上的部分（常见：把手、装饰悬空）。让它们互相嵌进去一点，或拆成单独命名的零件"
+    }
+  ],
+  "allowed": [
+    "FLOATING_SHELL:label"
+  ],
+  "files": {
+    "model_glb": "trophy.glb",
+    "print_3mf": "trophy.3mf",
+    "print_stl": "trophy.stl",
+    "preview_quad_png": "trophy-quad.png",
+    "preview_iso_png": "trophy-iso.png",
+    "blueprint_svg": "trophy-blueprint.svg"
+  }
+}

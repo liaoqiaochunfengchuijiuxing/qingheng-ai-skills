@@ -1,0 +1,4 @@
+node_modules/
+*.gen.sculta
+*-out/
+.DS_Store

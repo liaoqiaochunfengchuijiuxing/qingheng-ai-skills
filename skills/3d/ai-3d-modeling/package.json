@@ -1,0 +1,16 @@
+{
+  "name": "ai-3d-modeling-skill",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "通用 3D 建模技能的运行脚本：调用 Sculta 建模、中文立体字、可转动网页、打印文件和自检",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "clipper-lib": "6.4.2",
+    "fontkit": "2.0.4",
+    "sculta-3d": "0.4.6"
+  }
+}

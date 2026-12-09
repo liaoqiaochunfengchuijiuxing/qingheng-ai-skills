@@ -1,0 +1,24 @@
+# 年会奖杯：金色杯身 + 两级底座，底座正面凸起两行中文
+units("mm")
+
+# 底座 80×80×26，上面一级 62×62×8
+_base = box(80, 80, 26, z0=0) | bevel(vertical, 6, segs=4)
+_step = box(62, 62, 8, z0=26) | bevel(vertical, 5, segs=4)
+# smooth(angle=40) 让曲面在网页里看起来光滑、直角棱边保持锐利。
+# 杯脚、杯身都用回转体；杯身先做成实心，装好把手后再挖空，把手就不会戳进杯子里面
+_stem = revolve([(0,0),(9,0),(6,20),(5,45),(12,55),(0,55)], segs=48) | move(0, 0, 34)
+_cup = revolve([(0,0),(14,0),(26,18),(34,48),(36,62),(0,62)], segs=64) | move(0, 0, 86)
+_cavity = revolve([(0,3),(11.5,3),(23.5,18.5),(31.5,48.5),(33.5,62),(33.5,70),(0,70)], segs=64) | move(0, 0, 86)
+# 两个把手：两端都落在杯壁上（下端 z=104、上端 z=132）
+_h1 = arc_tube(center=(28, 0, 118), rx=14, rz=14, start=-90, end=90, r=3)
+_h2 = arc_tube(center=(-28, 0, 118), rx=-14, rz=14, start=-90, end=90, r=3)
+
+trophy = _base | add(_step) | add(_stem) | add(_cup) | add(_h1) | add(_h2) | cut(_cavity)
+  | smooth(angle=40)
+  | mat("gold", color=(0.93, 0.74, 0.32), metallic=0.95, roughness=0.22)
+
+# 文字单独做一个零件（深色），背面贴在底座正面 y=-40 上
+_l1 = text_any("年度之星", size=11, depth=1.2) | rot(90, 0, 0) | move(0, -40, 17)
+_l2 = text_any("2026 · 林晓", size=7, depth=1.2) | rot(90, 0, 0) | move(0, -40, 6.5)
+label = _l1 | add(_l2)
+  | mat("ink", color=(0.12, 0.12, 0.14), metallic=0.1, roughness=0.6)
