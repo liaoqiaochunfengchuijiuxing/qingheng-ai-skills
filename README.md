@@ -20,7 +20,7 @@
 
 | 分类 | 目录 | 技能 |
 | --- | --- | --- |
-| 3D 建模与打印 | `skills/3d/` | [ai-3d-modeling](skills/3d/ai-3d-modeling/SKILL.md)：一句话做奖杯、桌牌、收纳盒、零件等规整小件，交回可转动网页、尺寸图、3D 打印文件，支持中文立体字 |
+| 3D 建模与打印 | `skills/3d/` | [ai-3d-modeling](skills/3d/ai-3d-modeling/SKILL.md)：一句话做奖杯、桌牌、收纳盒、零件等规整小件和多色卡通摆件，交回可转动网页、尺寸图、3D 打印文件，支持中文立体字，可照着参考图做 |
 | 办公文档 | `skills/office/` | 还没有 |
 | 数据与图表 | `skills/data/` | 还没有 |
 | 图片与设计 | `skills/design/` | 还没有 |
@@ -29,15 +29,19 @@
 
 ## ai-3d-modeling 做出来的样子
 
-例子：一座年会奖杯，金色，底座 8 厘米见方，正面凸起「年度之星」和「2026 · 林晓」。模型代码是 [trophy.sculta](skills/3d/ai-3d-modeling/examples/trophy/trophy.sculta)。
+例子一：一座年会奖杯，金色，底座 8 厘米见方，正面凸起「年度之星」和「2026 · 林晓」。模型代码是 [trophy.sculta](skills/3d/ai-3d-modeling/examples/trophy/trophy.sculta)。
 
 ![年会奖杯](skills/3d/ai-3d-modeling/examples/trophy/out/trophy-iso.png)
 
 交回的文件在 [examples/trophy/out](skills/3d/ai-3d-modeling/examples/trophy/out)：可转动网页 `trophy-viewer.html`（下载后用浏览器打开）、尺寸图、3MF 和 STL 打印文件。
 
+例子二：一个四种颜色的卡通小机器人，约 11 厘米高，屏幕、眼睛和笑脸都和表面齐平。模型代码是 [robot.sculta](skills/3d/ai-3d-modeling/examples/robot/robot.sculta)，文件在 [examples/robot/out](skills/3d/ai-3d-modeling/examples/robot/out)。
+
+![卡通小机器人](skills/3d/ai-3d-modeling/examples/robot/out/robot-iso.png)
+
 ## 许可
 
-本仓库的代码和文档用 [MIT](LICENSE) 许可。技能用到的第三方组件都在使用时从官方渠道安装或下载，不包含在本仓库里：
+本仓库的代码和文档用 [MIT](LICENSE) 许可。技能用到的第三方组件都在使用时从官方渠道安装或下载，不包含在本仓库的代码里；例子里生成的 `*-viewer.html` 内嵌了 model-viewer，保留了它的许可声明：
 
 | 组件 | 许可 | 用途 |
 | --- | --- | --- |

@@ -23,9 +23,11 @@ export function scultaCommand() {
   return { cmd: npx, pre: ["-y", `sculta-3d@${SCULTA_VERSION}`], shell: process.platform === "win32" };
 }
 
-export function runSculta(args, { input } = {}) {
+// inherit=true 时直接用当前终端的输入输出（可以用管道把模型传进去：eval -）。
+export function runSculta(args, { input, inherit = false } = {}) {
   const { cmd, pre, shell } = scultaCommand();
-  const r = spawnSync(cmd, [...pre, ...args], { encoding: "utf8", input, shell, maxBuffer: 64 * 1024 * 1024 });
+  const opts = inherit ? { stdio: "inherit", shell } : { encoding: "utf8", input, shell, maxBuffer: 64 * 1024 * 1024 };
+  const r = spawnSync(cmd, [...pre, ...args], opts);
   return { code: r.status ?? 1, stdout: r.stdout || "", stderr: r.stderr || "", error: r.error };
 }
 

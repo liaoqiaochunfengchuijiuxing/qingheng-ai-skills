@@ -48,21 +48,25 @@
   ],
   "checks": [
     {
-      "level": "WARN",
+      "level": "INFO",
       "code": "FLOATING_SHELL",
       "part": "label",
-      "message": "label：同一个零件里有没连上的部分（常见：把手、装饰悬空）。让它们互相嵌进去一点，或拆成单独命名的零件"
+      "message": "label 分成 16 块，但每块都连在别的零件上（全部零件合起来是 1 块），不算悬空"
     }
   ],
-  "allowed": [
-    "FLOATING_SHELL:label"
-  ],
+  "verify": {
+    "checked": true,
+    "total_overlap": 0,
+    "assembly_pieces": 1
+  },
+  "allowed": [],
   "files": {
     "model_glb": "trophy.glb",
     "print_3mf": "trophy.3mf",
     "print_stl": "trophy.stl",
     "preview_quad_png": "trophy-quad.png",
     "preview_iso_png": "trophy-iso.png",
+    "preview_front_png": "trophy-front.png",
     "blueprint_svg": "trophy-blueprint.svg"
   }
 }

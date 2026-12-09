@@ -1,6 +1,6 @@
 # 常用小件的做法
 
-每一段都实际跑过 `node scripts/build.mjs`，自检通过。拿来改尺寸和文字就能用。单位都是毫米，z=0 是打印平台。
+每一段都实际跑过 `node scripts/build.mjs`，不加放行就自检通过。拿来改尺寸和文字就能用。单位都是毫米，z=0 是打印平台。
 
 坐标约定：X 向右，Y 向后（-Y 是正面），Z 向上。`box`、`cyl` 默认以原点为中心，写 `z0=0` 让底面落在平台上。
 
@@ -10,19 +10,21 @@
 units("mm")
 # 截面是三角形：底宽 50、高 60；先在 XY 平面画截面、沿 Z 拉 200，再转成沿 X 躺着
 _prism = extrude2d([(-25,0),(25,0),(0,60)], -100, 100) | rot(90, 0, 0) | rot(0, 0, 90)
-plate = _prism | mat("white", color=(0.95, 0.95, 0.93), roughness=0.6)
 
-# 正面是斜面（往后倒 22.6°）：文字先转 67.4°，再贴到斜面上
-_front1 = text_any("林晓", size=24, depth=1.2) | rot(67.4, 0, 0) | move(0, -10.5, 34.8)
-_front2 = text_any("市场部 · 品牌经理", size=8, depth=1.2) | rot(67.4, 0, 0) | move(0, -19.5, 13.2)
+# 正面是斜面（往后倒 22.6°）：文字先沿自己的厚度方向往里退 0.4 mm（嵌进斜面），再转 67.4°、贴到斜面上
+_front1 = text_any("林晓", size=24, depth=1.2) | move(0, 0, -0.4) | rot(67.4, 0, 0) | move(0, -10.5, 34.8)
+_front2 = text_any("市场部 · 品牌经理", size=8, depth=1.2) | move(0, 0, -0.4) | rot(67.4, 0, 0) | move(0, -19.5, 13.2)
 # 背面同样的字：先在平面里转 180°，从后面看才是正的
-_back1 = text_any("林晓", size=24, depth=1.2) | rot(0, 0, 180) | rot(-67.4, 0, 0) | move(0, 10.5, 34.8)
-_back2 = text_any("市场部 · 品牌经理", size=8, depth=1.2) | rot(0, 0, 180) | rot(-67.4, 0, 0) | move(0, 19.5, 13.2)
-label = _front1 | add(_front2) | add(_back1) | add(_back2)
-  | mat("ink", color=(0.1, 0.1, 0.12), roughness=0.6)
+_back1 = text_any("林晓", size=24, depth=1.2) | move(0, 0, -0.4) | rot(0, 0, 180) | rot(-67.4, 0, 0) | move(0, 10.5, 34.8)
+_back2 = text_any("市场部 · 品牌经理", size=8, depth=1.2) | move(0, 0, -0.4) | rot(0, 0, 180) | rot(-67.4, 0, 0) | move(0, 19.5, 13.2)
+_label = _front1 | add(_front2) | add(_back1) | add(_back2)
+
+# 桌牌把字切掉，两个零件只贴合、不重叠
+plate = _prism | cut(_label) | mat("white", color=(0.95, 0.95, 0.93), roughness=0.6)
+label = _label | mat("ink", color=(0.1, 0.1, 0.12), roughness=0.6)
 ```
 
-运行：`node scripts/build.mjs 桌牌.sculta --allow FLOATING_SHELL:label`（文字零件里每个字本来就是分开的）。
+字凸出 0.8 mm、嵌进 0.4 mm。斜面上的字不要正好贴在面上：两个斜面完全重合时，合并和切片软件都容易算错。
 
 ## 2. 带隔板的收纳盒
 
@@ -69,7 +71,7 @@ face = _star | add(_txt)
   | mat("ink", color=(0.55, 0.12, 0.1), roughness=0.5)
 ```
 
-运行时加 `--allow FLOATING_SHELL:face`。正面朝上平放打印，不用支撑。
+正面朝上平放打印，不用支撑。
 
 ## 5. 桌边线缆夹
 
@@ -116,6 +118,60 @@ holder = _body | cut(_name)
 
 刻字用 `cut`，字会凹进去，不会多出零件，单色打印也看得清。
 
-## 8. 年会奖杯
+## 8. 卡通机器人（四种颜色，屏幕和表情与表面齐平）
+
+例子在 `examples/robot/`。多色形象都照这个套路做：
+
+1. 开头写比例：总高、头和身体的宽高、头中心的高度。
+2. 每个部件先做成中间件；圆润的块分三次倒圆。
+3. 和表面齐平的东西（屏幕、眼睛、笑脸、胸口的灯）都用「窗口形状 `intersect` 主体」得到，厚度就是窗口伸进主体的深度。
+4. 按颜色合成几组，排好先后：发光件 → 屏幕 → 深色配件 → 白色外壳。后面的颜色把前面的都 `cut` 掉，零件之间只贴合、不重叠。
+5. 同一种颜色分开的几块（两只眼睛、左右手）放一个零件就行，自检会核对每块都连在别的零件上。
+
+```sculta
+units("mm")
+# 比例（先量好再写）：总高约 110；头宽 60、高 46，头中心在 z=70；身体宽 44、高 34
+zc = 70
+
+# 头：圆角块要分三次倒圆
+_head0 = box(60, 50, 46) | bevel(vertical, 16, segs=8) | bevel(top_rim, 11, segs=8) | bevel(bottom_rim, 11, segs=8)
+# 屏幕：拿一块和脸一样大的窗口去和头求交，得到贴着头表面、齐平的一层
+_win = box(46, 30, 10) | bevel(vertical, 8, segs=6) | rot(90, 0, 0) | move(0, -25, 0)
+_screen0 = _head0 | intersect(_win)
+# 眼睛和笑脸也求交，和屏幕表面齐平
+_eyes = cyl(4.5, 8, segs=32) | rot(90, 0, 0) | move(-10, -25, 4) | add(cyl(4.5, 8, segs=32) | rot(90, 0, 0) | move(10, -25, 4))
+_smile = arc_tube(center=(0, -25, -2), rx=8, rz=6, start=200, end=340, r=1.6)
+_face = _eyes | add(_smile) | intersect(_head0)
+
+# 天线、耳朵上的螺栓
+_stalk = cyl(1.6, 14, segs=24, z0=zc + 20)
+_ball = sphere(4.5) | move(0, 0, zc + 36)
+_bolts = cyl(7, 6, segs=40, axis=x) | move(-32, 0, zc) | add(cyl(7, 6, segs=40, axis=x) | move(32, 0, zc))
+
+# 身体、脖子、胸口的灯
+_body = box(44, 36, 34, z0=10) | bevel(vertical, 12, segs=8) | bevel(top_rim, 8, segs=6) | bevel(bottom_rim, 4, segs=4)
+_neck = cyl(8, 7, segs=40, z0=42)
+_chest = cyl(5, 8, segs=32) | rot(90, 0, 0) | move(0, -18, 30) | intersect(_body)
+
+# 手臂、手、脚
+_arms = tube([(-20, 0, 38), (-29, 0, 22)], r=4.5) | add(tube([(20, 0, 38), (29, 0, 22)], r=4.5))
+_hands = sphere(6) | move(-30, 0, 19) | add(sphere(6) | move(30, 0, 19))
+_feet = box(16, 22, 11, z0=0) | bevel(vertical, 5, segs=4) | bevel(top_rim, 3, segs=3) | move(-11, -3, 0) | add(box(16, 22, 11, z0=0) | bevel(vertical, 5, segs=4) | bevel(top_rim, 3, segs=3) | move(11, -3, 0))
+
+# 按颜色分组：每种颜色一个零件，后面的颜色把前面的切掉，零件之间只贴合、不重叠
+_glow = _face | move(0, 0, zc) | add(_chest) | add(_ball)
+_screen = _screen0 | move(0, 0, zc)
+_trim = _stalk | add(_bolts) | add(_neck) | add(_arms) | add(_hands) | add(_feet)
+_white = _head0 | move(0, 0, zc) | add(_body)
+
+glow = _glow | smooth(angle=40) | mat("glow", color=(1.0, 0.62, 0.15), emissive=(1.0, 0.55, 0.1), roughness=0.3)
+screen = _screen | cut(_glow) | smooth(angle=40) | mat("screen", color=(0.05, 0.07, 0.12), roughness=0.1)
+trim = _trim | cut(_glow) | cut(_screen) | smooth(angle=40) | mat("trim", color=(0.36, 0.46, 0.62), metallic=0.4, roughness=0.4)
+shell = _white | cut(_glow) | cut(_screen) | cut(_trim) | smooth(angle=40) | mat("white", color=(0.96, 0.95, 0.92), roughness=0.3)
+```
+
+尺寸约 72×50×110 mm。多色打印机打开 3MF 后按零件分颜色；单色打印机在切片软件里把四个零件合并成一个整体打印，打完再给屏幕和表情上色。头比身体宽，躺着打或加少量支撑。
+
+## 9. 年会奖杯
 
 见 `examples/trophy/trophy.sculta`：杯身先做实心、装好把手后再挖空，把手两端都落在杯壁上；底座正面凸起两行中文。

@@ -1,0 +1,91 @@
+{
+  "source": "../robot.sculta",
+  "generated": "robot.gen.sculta",
+  "overall_size_mm": [
+    72,
+    50,
+    110.5
+  ],
+  "parts": [
+    {
+      "name": "glow",
+      "size_mm": [
+        29,
+        29.5,
+        85.5
+      ],
+      "volume_cm3": 1.26,
+      "pieces": 5,
+      "watertight": true
+    },
+    {
+      "name": "screen",
+      "size_mm": [
+        46,
+        5,
+        30
+      ],
+      "volume_cm3": 5.6,
+      "pieces": 1,
+      "watertight": true
+    },
+    {
+      "name": "shell",
+      "size_mm": [
+        60,
+        49.53,
+        83
+      ],
+      "volume_cm3": 156.9,
+      "pieces": 2,
+      "watertight": true
+    },
+    {
+      "name": "trim",
+      "size_mm": [
+        72,
+        22,
+        101.81
+      ],
+      "volume_cm3": 14.06,
+      "pieces": 8,
+      "watertight": true
+    }
+  ],
+  "texts": [],
+  "checks": [
+    {
+      "level": "INFO",
+      "code": "FLOATING_SHELL",
+      "part": "glow",
+      "message": "glow 分成 5 块，但每块都连在别的零件上（全部零件合起来是 1 块），不算悬空"
+    },
+    {
+      "level": "INFO",
+      "code": "FLOATING_SHELL",
+      "part": "shell",
+      "message": "shell 分成 2 块，但每块都连在别的零件上（全部零件合起来是 1 块），不算悬空"
+    },
+    {
+      "level": "INFO",
+      "code": "FLOATING_SHELL",
+      "part": "trim",
+      "message": "trim 分成 8 块，但每块都连在别的零件上（全部零件合起来是 1 块），不算悬空"
+    }
+  ],
+  "verify": {
+    "checked": true,
+    "total_overlap": 0,
+    "assembly_pieces": 1
+  },
+  "allowed": [],
+  "files": {
+    "model_glb": "robot.glb",
+    "print_3mf": "robot.3mf",
+    "print_stl": "robot.stl",
+    "preview_quad_png": "robot-quad.png",
+    "preview_iso_png": "robot-iso.png",
+    "preview_front_png": "robot-front.png",
+    "blueprint_svg": "robot-blueprint.svg"
+  }
+}

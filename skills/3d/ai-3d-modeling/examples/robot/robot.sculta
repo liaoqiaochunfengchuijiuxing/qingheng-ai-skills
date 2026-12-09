@@ -1,0 +1,39 @@
+units("mm")
+# 比例（先量好再写）：总高约 110；头宽 60、高 46，头中心在 z=70；身体宽 44、高 34
+zc = 70
+
+# 头：圆角块要分三次倒圆
+_head0 = box(60, 50, 46) | bevel(vertical, 16, segs=8) | bevel(top_rim, 11, segs=8) | bevel(bottom_rim, 11, segs=8)
+# 屏幕：拿一块和脸一样大的窗口去和头求交，得到贴着头表面、齐平的一层
+_win = box(46, 30, 10) | bevel(vertical, 8, segs=6) | rot(90, 0, 0) | move(0, -25, 0)
+_screen0 = _head0 | intersect(_win)
+# 眼睛和笑脸也求交，和屏幕表面齐平
+_eyes = cyl(4.5, 8, segs=32) | rot(90, 0, 0) | move(-10, -25, 4) | add(cyl(4.5, 8, segs=32) | rot(90, 0, 0) | move(10, -25, 4))
+_smile = arc_tube(center=(0, -25, -2), rx=8, rz=6, start=200, end=340, r=1.6)
+_face = _eyes | add(_smile) | intersect(_head0)
+
+# 天线、耳朵上的螺栓
+_stalk = cyl(1.6, 14, segs=24, z0=zc + 20)
+_ball = sphere(4.5) | move(0, 0, zc + 36)
+_bolts = cyl(7, 6, segs=40, axis=x) | move(-32, 0, zc) | add(cyl(7, 6, segs=40, axis=x) | move(32, 0, zc))
+
+# 身体、脖子、胸口的灯
+_body = box(44, 36, 34, z0=10) | bevel(vertical, 12, segs=8) | bevel(top_rim, 8, segs=6) | bevel(bottom_rim, 4, segs=4)
+_neck = cyl(8, 7, segs=40, z0=42)
+_chest = cyl(5, 8, segs=32) | rot(90, 0, 0) | move(0, -18, 30) | intersect(_body)
+
+# 手臂、手、脚
+_arms = tube([(-20, 0, 38), (-29, 0, 22)], r=4.5) | add(tube([(20, 0, 38), (29, 0, 22)], r=4.5))
+_hands = sphere(6) | move(-30, 0, 19) | add(sphere(6) | move(30, 0, 19))
+_feet = box(16, 22, 11, z0=0) | bevel(vertical, 5, segs=4) | bevel(top_rim, 3, segs=3) | move(-11, -3, 0) | add(box(16, 22, 11, z0=0) | bevel(vertical, 5, segs=4) | bevel(top_rim, 3, segs=3) | move(11, -3, 0))
+
+# 按颜色分组：每种颜色一个零件，后面的颜色把前面的切掉，零件之间只贴合、不重叠
+_glow = _face | move(0, 0, zc) | add(_chest) | add(_ball)
+_screen = _screen0 | move(0, 0, zc)
+_trim = _stalk | add(_bolts) | add(_neck) | add(_arms) | add(_hands) | add(_feet)
+_white = _head0 | move(0, 0, zc) | add(_body)
+
+glow = _glow | smooth(angle=40) | mat("glow", color=(1.0, 0.62, 0.15), emissive=(1.0, 0.55, 0.1), roughness=0.3)
+screen = _screen | cut(_glow) | smooth(angle=40) | mat("screen", color=(0.05, 0.07, 0.12), roughness=0.1)
+trim = _trim | cut(_glow) | cut(_screen) | smooth(angle=40) | mat("trim", color=(0.36, 0.46, 0.62), metallic=0.4, roughness=0.4)
+shell = _white | cut(_glow) | cut(_screen) | cut(_trim) | smooth(angle=40) | mat("white", color=(0.96, 0.95, 0.92), roughness=0.3)
