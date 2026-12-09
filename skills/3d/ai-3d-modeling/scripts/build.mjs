@@ -74,13 +74,16 @@ for (const w of obs.warnings || []) {
     lints.push({ level: "WARN", code: "BEVEL_FALLBACK", message: "多段圆角（segs>1）只支持 vertical、top_rim、bottom_rim、outer_rim；all、sharp 会退成一刀斜切角。要圆润的块就分三次倒：bevel(vertical, r, segs=8) | bevel(top_rim, r, segs=8) | bevel(bottom_rim, r, segs=8)" });
   else if ((m = t.match(/width=([\d.]+) clamped to ([\d.]+)/)))
     lints.push({ level: "WARN", code: "BEVEL_CLAMPED", message: `倒角宽度 ${m[1]} 超过了这条边能放下的最大值，被截短成 ${(+m[2]).toFixed(2)}：把宽度改到 ${(Math.floor(m[2] * 10) / 10).toFixed(1)} 以下` });
-  else lints.push({ level: "WARN", code: "WARNING", message: t });
+  else if ((m = t.match(/part '([^']+)' has (\d+) micro-sliver faces?/)))
+    lints.push({ level: "WARN", code: "SLIVER_FACES", part: m[1], message: `${m[1]}：有 ${m[2]} 个极细的碎面（又窄又长、面积接近 0 的三角面），多半是两个形状的面几乎重合，或切口正好贴着边。一般不影响显示和打印；要消掉就把相关形状错开 0.05 mm 以上，或让切割形状多伸出去一点。看图确认无碍可以 --allow SLIVER_FACES:${m[1]}` });
+  else lints.push({ level: "WARN", code: "WARNING", message: `Sculta 警告：${t}（先看图确认有没有异常，再决定改模型还是放行）` });
 }
 
 // 2b. 用体积核对「穿插」和「悬空」：Sculta 对只是贴合的零件也会报穿插，对分成几块但都连在别的零件上的（左右耳、文字）也会报悬空。
 //     把零件合起来再量：重叠 = 各自体积之和 − 合并后体积；某个零件加进来后整体块数变多，才说明它真有一块悬空。
 //     贴合面完全重合时合并偶尔会因为数值误差失败（和合并顺序有关），依次换顺序重试；
 //     还不行时，重叠改用求交（结果为空就是没重叠），块数改用合并后体素重建再数。
+//     有两个以上零件时，总要核对全部零件合起来是不是一整块（零件各自完整、彼此没接上时，Sculta 不会报）。
 const names = Object.keys(obs.parts || {});
 const vol = (p) => p.volume;
 const vu = /units\(\s*"mm"\s*\)/.test(script) ? "mm³" : "（模型单位）³";
@@ -127,7 +130,7 @@ const piecesOf = (list, approx) => {
   const u = approx ? voxelUnion(list) : exactUnion(list);
   return u ? u.components : null;
 };
-const needs = lints.some((l) => l.code === "PART_INTERSECTION" || l.code === "FLOATING_SHELL");
+const needs = names.length > 1 || lints.some((l) => l.code === "PART_INTERSECTION" || l.code === "FLOATING_SHELL");
 if (needs && names.length) {
   verify.checked = true;
   const failed = [];
@@ -149,6 +152,13 @@ if (needs && names.length) {
   const cAll = piecesOf(names, approx);
   if (cAll !== null) verify.assembly_pieces = cAll;
   if (approx) verify.voxel_check_mm = voxel;
+  if (names.length > 1 && cAll > 1)
+    lints.push({
+      level: "WARN",
+      code: "ASSEMBLY_SPLIT",
+      part: "",
+      message: `全部零件合起来是 ${cAll} 块，没连成一个整体${approx ? `（按 ${voxel} mm 精度核对）` : ""}。本来就分开打印的几件（比如盒子和旁边的盖子）用 --allow ASSEMBLY_SPLIT 放行，并在回复里说明；否则看 -front.png、-quad.png 找出没接上的地方，让它嵌进相邻的形状 0.2～1 mm`,
+    });
 
   pairs.forEach(([x, y]) => {
     const l = lints.find((q) => q.code === "PART_INTERSECTION" && q.part === `${x}<->${y}`);
@@ -163,14 +173,14 @@ if (needs && names.length) {
     if (ov === null) return failed.push(`${x} 和 ${y} 的重叠`);
     const tol = 1e-5 * (vol(obs.parts[x]) + vol(obs.parts[y]));
     if (ov <= tol) Object.assign(l, { level: "INFO", message: `${x} 和 ${y} 只是贴合，核对重叠 ${Math.max(ov, 0).toFixed(2)} ${vu}，不算穿插` });
-    else l.message = `${x} 和 ${y} 重叠约 ${ov.toFixed(2)} ${vu}。${HINT.PART_INTERSECTION}`;
+    else Object.assign(l, { verified: true, message: `${x} 和 ${y} 重叠约 ${ov.toFixed(2)} ${vu}（核对确认）。${HINT.PART_INTERSECTION}` });
   });
 
   floating.forEach((n) => {
     const l = lints.find((q) => q.code === "FLOATING_SHELL" && q.part === n);
     const pieces = obs.parts[n].components;
     if (names.length < 2) {
-      l.message = `${n}：分成 ${pieces} 块，彼此没连上。${HINT.FLOATING_SHELL}`;
+      Object.assign(l, { verified: true, message: `${n}：分成 ${pieces} 块，彼此没连上（核对确认）。${HINT.FLOATING_SHELL}` });
       return;
     }
     const rest = names.filter((x) => x !== n);
@@ -185,8 +195,11 @@ if (needs && names.length) {
     if (cWo === null || cA === null) return failed.push(`${n} 是否悬空`);
     const how = ap ? `，按 ${voxel} mm 精度核对` : "";
     if (cA <= cWo)
-      Object.assign(l, { level: "INFO", message: `${n} 分成 ${pieces} 块，但每块都连在别的零件上（全部零件合起来是 ${cA} 块${how}），不算悬空` });
-    else l.message = `${n}：分成 ${pieces} 块，加上它以后整体从 ${cWo} 块变成 ${cA} 块${how}，说明有块没连到任何东西上。${HINT.FLOATING_SHELL}`;
+      Object.assign(l, {
+        level: "INFO",
+        message: `${n} 分成 ${pieces} 块，每块都接在别的零件上，不是它造成的悬空${cA > 1 ? `（但整个模型是 ${cA} 块，见 ASSEMBLY_SPLIT${how}）` : `（全部零件合起来是 1 块${how}）`}`,
+      });
+    else Object.assign(l, { verified: true, message: `${n}：分成 ${pieces} 块，加上它以后整体从 ${cWo} 块变成 ${cA} 块${how}，说明有块没连到任何东西上（核对确认）。${HINT.FLOATING_SHELL}` });
   });
   if (failed.length) verify.error = `有 ${failed.length} 项没核对成（${failed.join("、")}），这几项按 Sculta 原始结果报告，请看图确认`;
 }
@@ -213,8 +226,13 @@ const overall = hi.map((v, i) => +(v - lo[i]).toFixed(2));
 const checks = [];
 if (Math.abs(lo[2]) > 0.05) checks.push({ level: "WARN", code: "NOT_ON_BED", message: `最低点在 z=${lo[2].toFixed(2)}，打印要放平：整体移到 z=0` });
 
-// --allow 代码 放行所有零件；--allow 代码:零件名 只放行这一个零件（例：文字零件每个字本来就分开，FLOATING_SHELL:label）。
-const problems = [...lints, ...checks].filter((l) => l.level !== "INFO" && !allow.has(l.code) && !allow.has(`${l.code}:${l.part}`));
+// --allow 代码:零件名 只放行这一个零件；--allow 代码 放行这一类，但不放行经体积核对确认的真问题（verified），
+// 那些必须逐个写 代码:零件名，免得一句整类放行把真悬空、真穿插一起放掉。
+const all = [...lints, ...checks];
+const isAllowed = (l) => allow.has(`${l.code}:${l.part}`) || (allow.has(l.code) && !l.verified);
+const problems = all.filter((l) => l.level !== "INFO" && !isAllowed(l));
+const allowedItems = all.filter((l) => l.level !== "INFO" && isAllowed(l));
+const wideBlocked = problems.filter((l) => l.verified && allow.has(l.code));
 // 报告里只写相对路径，发给别人时不暴露本机目录。
 const rel = (p) => relative(out, p).split("\\").join("/");
 const report = {
@@ -223,9 +241,10 @@ const report = {
   overall_size_mm: overall,
   parts,
   texts,
-  checks: [...lints, ...checks],
+  checks: all,
   verify,
   allowed: [...allow],
+  allowed_items: allowedItems.map((l) => ({ code: l.code, part: l.part, message: l.message })),
   files: {
     model_glb: rel(f(".glb")),
     print_3mf: rel(f(".3mf")),
@@ -248,9 +267,15 @@ if (notes.length) {
   for (const p of notes) console.log(`- [${p.code}] ${p.message}`);
 }
 if (verify.error) console.log(`\n提醒：${verify.error}`);
+if (allowedItems.length) {
+  console.log("\n已放行（回复里要逐条告诉用户放行了什么、为什么，不能只说「自检通过」）：");
+  for (const p of allowedItems) console.log(`- [${p.code}${p.part ? `:${p.part}` : ""}] ${p.message}`);
+}
 if (problems.length) {
-  console.log("\n自检没过（改模型后重跑；确认没问题的可以用 --allow 代码 放行）：");
-  for (const p of problems) console.log(`- [${p.code}] ${p.message}`);
+  console.log("\n自检没过（改模型后重跑；确认没问题的用 --allow 代码:零件名 逐个放行，并在回复里说明）：");
+  for (const p of problems) console.log(`- [${p.code}${p.part ? `:${p.part}` : ""}] ${p.message}`);
+  if (wideBlocked.length)
+    console.log(`\n上面有 ${wideBlocked.length} 项经核对确认是真问题，整类 --allow 代码 对它们不生效；真要放行就写 ${wideBlocked.map((l) => `${l.code}:${l.part}`).join(",")}`);
   process.exit(3);
 }
-console.log("自检通过。");
+console.log(allowedItems.length ? `自检通过（放行了 ${allowedItems.length} 项，见上）。` : "自检通过。");

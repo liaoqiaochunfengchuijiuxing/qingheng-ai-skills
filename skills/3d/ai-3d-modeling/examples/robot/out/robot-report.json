@@ -58,19 +58,19 @@
       "level": "INFO",
       "code": "FLOATING_SHELL",
       "part": "glow",
-      "message": "glow 分成 5 块，但每块都连在别的零件上（全部零件合起来是 1 块），不算悬空"
+      "message": "glow 分成 5 块，每块都接在别的零件上，不是它造成的悬空（全部零件合起来是 1 块）"
     },
     {
       "level": "INFO",
       "code": "FLOATING_SHELL",
       "part": "shell",
-      "message": "shell 分成 2 块，但每块都连在别的零件上（全部零件合起来是 1 块），不算悬空"
+      "message": "shell 分成 2 块，每块都接在别的零件上，不是它造成的悬空（全部零件合起来是 1 块）"
     },
     {
       "level": "INFO",
       "code": "FLOATING_SHELL",
       "part": "trim",
-      "message": "trim 分成 8 块，但每块都连在别的零件上（全部零件合起来是 1 块），不算悬空"
+      "message": "trim 分成 8 块，每块都接在别的零件上，不是它造成的悬空（全部零件合起来是 1 块）"
     }
   ],
   "verify": {
@@ -79,6 +79,7 @@
     "assembly_pieces": 1
   },
   "allowed": [],
+  "allowed_items": [],
   "files": {
     "model_glb": "robot.glb",
     "print_3mf": "robot.3mf",

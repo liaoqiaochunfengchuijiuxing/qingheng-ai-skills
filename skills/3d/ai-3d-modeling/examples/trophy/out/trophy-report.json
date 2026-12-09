@@ -51,7 +51,7 @@
       "level": "INFO",
       "code": "FLOATING_SHELL",
       "part": "label",
-      "message": "label 分成 16 块，但每块都连在别的零件上（全部零件合起来是 1 块），不算悬空"
+      "message": "label 分成 16 块，每块都接在别的零件上，不是它造成的悬空（全部零件合起来是 1 块）"
     }
   ],
   "verify": {
@@ -60,6 +60,7 @@
     "assembly_pieces": 1
   },
   "allowed": [],
+  "allowed_items": [],
   "files": {
     "model_glb": "trophy.glb",
     "print_3mf": "trophy.3mf",

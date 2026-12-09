@@ -1,6 +1,6 @@
 # 常用小件的做法
 
-每一段都实际跑过 `node scripts/build.mjs`，不加放行就自检通过。拿来改尺寸和文字就能用。单位都是毫米，z=0 是打印平台。
+每一段都实际跑过 `node scripts/build.mjs`，自检通过（只有第 6 段盒和盖本来就分开，要加 `--allow ASSEMBLY_SPLIT`）。拿来改尺寸和文字就能用。单位都是毫米，z=0 是打印平台。
 
 坐标约定：X 向右，Y 向后（-Y 是正面），Z 向上。`box`、`cyl` 默认以原点为中心，写 `z0=0` 让底面落在平台上。
 
@@ -103,6 +103,8 @@ _plug = box(L - 2 * t - 2 * c, W - 2 * t - 2 * c, 5, z0=t - 0.2) | bevel(vertica
 lid = _top | add(_plug) | move(L + 12, 0, 0)
   | mat("white", color=(0.95, 0.95, 0.93), roughness=0.6)
 ```
+
+盒子和盖子本来就是分开的两件，运行时加 `--allow ASSEMBLY_SPLIT`。
 
 ## 7. 六边形笔筒（侧面刻字）
 
