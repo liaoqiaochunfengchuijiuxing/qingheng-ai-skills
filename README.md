@@ -12,7 +12,7 @@
 然后照 examples/trophy 的例子跑一遍 build.mjs，确认能出文件。
 ```
 
-也可以手动装：下载仓库，把技能文件夹复制到 agent 的技能目录（Claude Code 是 `~/.claude/skills/`，Codex 是 `~/.codex/skills/`，WorkBuddy 放进它的用户技能目录），再在技能文件夹里运行 `npm install`。
+也可以手动装：下载仓库，把技能文件夹复制到 agent 的技能目录（Claude Code 是 `~/.claude/skills/`，Codex 是 `~/.codex/skills/`，Antigravity 是 `~/.agents/skills/`，WorkBuddy 放进它的用户技能目录）；若技能目录里有 `package.json`，在里面运行一次 `npm install`（如 `design-craft` 无 `package.json`，Node 18+ 开箱即用）。
 
 ## 怎么用
 
@@ -33,7 +33,7 @@
 | 3D 建模与打印 | `skills/3d/` | [ai-3d-modeling](skills/3d/ai-3d-modeling/SKILL.md)：一句话做奖杯、桌牌、收纳盒、零件等规整小件和多色卡通摆件，交回可转动网页、尺寸图、3D 打印文件，支持中文立体字，可照着参考图做 |
 | 办公文档 | `skills/office/` | 还没有 |
 | 数据与图表 | `skills/data/` | 还没有 |
-| 图片与设计 | `skills/design/` | 还没有 |
+| 图片与设计 | `skills/design/` | [design-craft](skills/design/design-craft/SKILL.md)：商业级全链路 UI 设计工程（Web / 移动端 / Expo / Apple HIG & Liquid Glass），覆盖去 AI 味设计工程、微交互动效与 91 条标准词汇、1:1 跟手底部 Sheet、中英 CJK 排版、`DESIGN.md` 规范、真实网站品味提取与交互式精修、CLS/无障碍/性能体检及 53 个开源库选型；内置零依赖 Node 18+ CLI 体检与采样画布工具 |
 | 视频与音频 | `skills/media/` | 还没有 |
 | 效率与自动化 | `skills/automation/` | 还没有 |
 
@@ -51,7 +51,7 @@
 
 ## 许可
 
-本仓库的代码和文档用 [MIT](LICENSE) 许可。技能用到的第三方组件都在使用时从官方渠道安装或下载，不包含在本仓库的代码里；例子里生成的 `*-viewer.html` 内嵌了 model-viewer，保留了它的许可声明：
+本仓库的代码和文档用 [MIT](LICENSE) 许可。涉及外部运行时依赖的组件都在使用时从官方渠道安装；内嵌/改编的第三方代码与规范均完整保留原始许可与署名声明（详见各技能目录内的 `NOTICE.md` 及下表）：
 
 | 组件 | 许可 | 用途 |
 | --- | --- | --- |
@@ -60,3 +60,8 @@
 | [Noto Sans SC](https://github.com/notofonts/noto-cjk)（经 Fontsource 分发） | SIL OFL 1.1 | 中文立体字的字形 |
 | [fontkit](https://github.com/foliojs/fontkit) | MIT | 读取字体轮廓 |
 | [clipper-lib](https://sourceforge.net/projects/jsclipper/) | BSL-1.0 | 整理字形轮廓 |
+| [emilkowalski/skills](https://github.com/emilkowalski/skills) | MIT | `design-craft` 动效、手势、移动端、CLS/压测与 Apple/Swift 设计工程参考来源 |
+| [ibelick/skills](https://github.com/ibelick/skills) & [@neueface/annotate](https://github.com/Neueface/annotate) | MIT | `design-craft` 内置零依赖品味提取（`taste-measure.mjs` / Shadow DOM 画布）与本地实时精修脚本来源 |
+| [dickwu/apple-design-skill](https://github.com/dickwu/apple-design-skill)、[hallmark](https://github.com/Nutlope/hallmark)、[ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)、[taste-skill](https://github.com/Leonxlnx/taste-skill)、[stringers](https://github.com/komako-workshop/stringers)、[flexoki](https://github.com/kepano/flexoki) | MIT | `design-craft` Apple HIG/Liquid Glass、三层门禁、令牌与编辑排版规范参考来源 |
+| [google-labs-code/design.md](https://github.com/google-labs-code/design.md)、[impeccable](https://github.com/pbakaus/impeccable)、[demolab](https://github.com/google-gemini/demolab) | Apache-2.0 | `design-craft` `DESIGN.md` 开放规范、表面模式与启发式审计框架参考来源 |
+| [heydamir/unslop](https://github.com/heydamir/unslop) | CC BY 4.0 | `design-craft` 9 轮红线去 AI 味、方向简报、同心圆角与 CJK 排版规范灵感来源（保留完整署名，详见 `skills/design/design-craft/NOTICE.md`） |
