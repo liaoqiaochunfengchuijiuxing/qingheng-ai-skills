@@ -35,7 +35,7 @@
 | 数据与图表 | `skills/data/` | 还没有 |
 | 图片与设计 | `skills/design/` | [design-craft](skills/design/design-craft/SKILL.md)：商业级全链路 UI 设计工程（Web / 移动端 / Expo / Apple HIG & Liquid Glass），覆盖去 AI 味设计工程、微交互动效与 91 条标准词汇、1:1 跟手底部 Sheet、中英 CJK 排版、`DESIGN.md` 规范、真实网站品味提取与交互式精修、CLS/无障碍/性能体检及 53 个开源库选型；内置零依赖 Node 18+ CLI 体检与采样画布工具 |
 | 视频与音频 | `skills/media/` | 还没有 |
-| 效率与自动化 | `skills/automation/` | 还没有 |
+| 效率与自动化 | `skills/automation/` | [agent-bridge](skills/automation/agent-bridge/SKILL.md)：通用 AI Agent 双向实时消息桥接器（零外部依赖，Node 18+ / Python 3.9+ 开箱即用），内含完整的 [Antigravity 桥接器与使用说明](skills/automation/agent-bridge/antigravity/README.md)，支持网页工作台/手机 PWA/微信飞书钉钉/Webhook 毫秒级热唤醒同一活会话（0 空转 Token）、跨会话冷启动兜底、离线队列与跨刷新持久化网页完工验收提醒 |
 
 ## ai-3d-modeling 做出来的样子
 

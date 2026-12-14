@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Agent Bridge · Antigravity 联调控制台</title>
+  <link rel="stylesheet" href="/bridge-widget.css">
+</head>
+<body class="ab-demo-body">
+  <main class="ab-demo-shell">
+    <header class="ab-demo-header">
+      <div>
+        <h1 class="ab-demo-title" id="demo-app-name">Agent Bridge · Antigravity</h1>
+        <p class="ab-demo-sub">零依赖、零空转 Token 的外部工作台 ↔ Antigravity 双向实时桥接演示</p>
+      </div>
+      <div id="bridge-status-slot"></div>
+    </header>
+
+    <div class="ab-demo-grid">
+      <section class="ab-card" aria-labelledby="dispatch-heading">
+        <h2 class="ab-card-title" id="dispatch-heading">快速向 Antigravity 派发指令</h2>
+        <form id="demo-quick-form" class="ab-form">
+          <label class="ab-field">
+            <span class="ab-label">任务标题（可选）</span>
+            <input id="demo-title" class="ab-input" type="text" placeholder="例如：联调测试指令 / 检查单测结果">
+          </label>
+          <label class="ab-field">
+            <span class="ab-label">目标对象或路径（可选）</span>
+            <input id="demo-target" class="ab-input" type="text" placeholder="例如：README.md 或 src/index.ts">
+          </label>
+          <label class="ab-field">
+            <span class="ab-label">投递通道</span>
+            <select id="demo-delivery" class="ab-input">
+              <option value="auto">智能优先（通道 A 热值守 → 通道 B 自动新开会话）</option>
+              <option value="current">仅发通道 A（当前热值守会话）</option>
+              <option value="new_session">强制通道 B（新开独立会话）</option>
+            </select>
+          </label>
+          <label class="ab-field">
+            <span class="ab-label">指令正文</span>
+            <textarea id="demo-instruction" class="ab-textarea" required placeholder="输入你想发给 Antigravity 的需求或审稿意见..."></textarea>
+          </label>
+          <p id="demo-result" class="ab-feedback" hidden></p>
+          <div class="ab-demo-actions">
+            <button id="demo-send-btn" class="ab-btn ab-btn-primary" type="submit">直接发送给 Agent</button>
+            <button id="demo-open-modal" class="ab-btn ab-btn-ghost" type="button">用悬浮弹窗发送</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="ab-card" aria-labelledby="status-heading">
+        <h2 class="ab-card-title" id="status-heading">桥接实时遥测</h2>
+        <dl class="ab-kv">
+          <dt>当前模式</dt>
+          <dd id="kv-mode">-</dd>
+          <dt>热值守在线</dt>
+          <dd id="kv-watcher">-</dd>
+          <dt>通道 B 可用</dt>
+          <dd id="kv-service">-</dd>
+          <dt>绑定会话 ID</dt>
+          <dd id="kv-conv">-</dd>
+          <dt>最新事件游标</dt>
+          <dd id="kv-seq">0</dd>
+          <dt>实时进度</dt>
+          <dd id="kv-activity">-</dd>
+        </dl>
+      </section>
+    </div>
+
+    <section class="ab-card ab-card-spaced" aria-labelledby="history-heading">
+      <h2 class="ab-card-title" id="history-heading">最近派发事件（events.ndjson）</h2>
+      <ul id="demo-history" class="ab-list">
+        <li class="ab-list-item ab-list-muted">暂无派发记录，点击上方「直接发送给 Agent」体验秒级唤醒。</li>
+      </ul>
+    </section>
+  </main>
+
+  <script type="module" src="/demo.js"></script>
+</body>
+</html>
